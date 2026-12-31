@@ -55,8 +55,22 @@ const $=id=>document.getElementById(id);
 function status(msg,kind=''){ $('status').textContent=msg;$('status').className='status '+kind; }
 function parseCSV(s){
  const rows=[];let row=[],v='',q=false;
- for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];if(c==='\"'&&q&&n==='\"'){v+='\"';i++;}else if(c==='\"')q=!q;else if(c===','&&!q){row.push(v);v='';}else if((c==='\\n'||c==='\\r')&&!q){if(c==='\\r'&&n==='\\n')i++;row.push(v);if(row.some(x=>x!==''))rows.push(row);row=[];v='';}else v+=c;}
- row.push(v);if(row.some(x=>x!==''))rows.push(row);const headers=(rows.shift()||[]).map(x=>x.trim());return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()])));
+ for(let i=0;i<s.length;i++){
+  const c=s[i],n=s[i+1];
+  if(c==='\"'&&q&&n==='\"'){v+='\"';i++;}
+  else if(c==='\"')q=!q;
+  else if(c===','&&!q){row.push(v);v='';}
+  else if((c==='\n'||c==='\r')&&!q){
+   if(c==='\r'&&n==='\n')i++;
+   row.push(v);
+   if(row.some(x=>x!==''))rows.push(row);
+   row=[];v='';
+  }else v+=c;
+ }
+ row.push(v);
+ if(row.some(x=>x!==''))rows.push(row);
+ const headers=(rows.shift()||[]).map(x=>x.trim());
+ return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()])));
 }
 function key(o,...names){const ks=Object.keys(o);for(const n of names){const hit=ks.find(k=>k.toLowerCase().replace(/[^a-z]/g,'')===n.toLowerCase().replace(/[^a-z]/g,''));if(hit)return o[hit];}return ''}
 function num(v){const n=Number(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0}
