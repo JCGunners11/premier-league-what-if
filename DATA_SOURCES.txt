@@ -1,0 +1,14 @@
+DATA PROVENANCE
+==============
+Primary historical dataset: https://github.com/ethankaufman/PL-History-Dashboard
+Its README documents the player_seasons.csv and matches.csv files, source origins and audit approach.
+The project's README reports 18,662 player-season records and describes comparisons against official Premier League season stats and independent match sources.
+
+OpenFootball alternative: https://github.com/openfootball/england
+The repository describes its England data as free open public-domain football data and contains the five relevant season folders.
+
+football-data.org: https://www.football-data.org/pricing
+Free plan: 12 competitions and basic fixtures/results/tables; player depth is limited.
+
+football-data.co.uk use restrictions: https://football-data.co.uk/contact.php
+The site states its free CSV data is for private individuals/personal betting or academic research, and not for commercial or AI data-training projects.

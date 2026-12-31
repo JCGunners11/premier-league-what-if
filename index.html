@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923"><title>Premier League What If</title>
+<style>
+:root{--bg:#0b121a;--panel:#121e29;--panel2:#192734;--line:#293a49;--text:#f3f6f8;--muted:#9aabb9;--blue:#39a9ff;--orange:#ff9e42;--green:#55d6a0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b121a,#101c28 60%,#0b121a);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}header{padding:25px 18px 18px;max-width:1050px;margin:auto}header small{color:var(--orange);font-weight:800;letter-spacing:.16em}h1{font-size:clamp(28px,6vw,42px);line-height:1.04;margin:9px 0}header p{color:var(--muted);margin:8px 0 0}.wrap{max-width:1050px;margin:auto;padding:0 14px 50px}.status{background:#102638;border:1px solid #1f4965;color:#b9e3ff;border-radius:12px;padding:12px;margin:0 0 14px;font-size:13px}.status.error{background:#351b20;border-color:#70404a;color:#ffd2d6}.status.ok{background:#123127;border-color:#27624b;color:#bdf5d8}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.panel{background:rgba(18,30,41,.96);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 12px 30px #0002}.panel h2{font-size:17px;margin:0 0 13px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}label{font-size:12px;color:var(--muted);font-weight:700}select,input{width:100%;background:#0b151e;color:var(--text);border:1px solid #344a5d;border-radius:10px;padding:12px;font:inherit;min-height:46px}button{border:0;border-radius:11px;background:var(--blue);color:#07131c;font-weight:800;padding:13px 16px;font:inherit;cursor:pointer}button.secondary{background:#25394a;color:var(--text);border:1px solid #40576a}button:disabled{opacity:.45}.actions{display:flex;gap:9px;flex-wrap:wrap}.full{width:100%}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.metric{background:#0b151e;border:1px solid var(--line);padding:12px;border-radius:12px;min-width:0}.metric b{font-size:22px;display:block}.metric span{font-size:11px;color:var(--muted)}.result-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{font-size:11px;color:#bfe6ff;background:#12304a;border:1px solid #245879;padding:5px 9px;border-radius:30px}.muted{color:var(--muted)}.note{font-size:12px;color:var(--muted)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase}.chat{display:flex;gap:8px;margin-top:10px}.chat input{flex:1}.chat button{white-space:nowrap}.chatlog{display:flex;flex-direction:column;gap:8px;margin:12px 0}.bubble{padding:10px 12px;border-radius:12px;max-width:92%;font-size:13px}.user{align-self:flex-end;background:#173b55}.bot{align-self:flex-start;background:#1b2a37;border:1px solid var(--line)}.footer{color:var(--muted);font-size:11px;text-align:center;padding:14px}.hide{display:none!important}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}header{padding-top:20px}.panel{padding:14px}.chat{flex-direction:column}.chat button{width:100%}}
+</style></head>
+<body>
+<header><small>FOOTBALL DATA LAB</small><h1>Premier League<br>What If?</h1><p>Move a real player into a different Premier League team-season. Explore the numbers, then tweak the scenario.</p></header>
+<main class="wrap">
+<div id="status" class="status">Loading five seasons of historical data…</div>
+<section class="panel">
+<h2>Build your scenario</h2>
+<div class="grid">
+<div class="field"><label>PLAYER'S SOURCE SEASON</label><select id="sourceSeason"></select></div>
+<div class="field"><label>PLAYER</label><select id="player"></select></div>
+<div class="field"><label>DESTINATION TEAM</label><select id="team"></select></div>
+<div class="field"><label>TARGET SEASON</label><select id="targetSeason"></select></div>
+</div>
+<div class="grid">
+<div class="field"><label>GOAL ADJUSTMENT</label><input id="goalAdj" type="number" value="0" step="1"></div>
+<div class="field"><label>ASSIST ADJUSTMENT</label><input id="assistAdj" type="number" value="0" step="1"></div>
+</div>
+<div class="actions"><button id="run" disabled>Run What If simulation</button><button class="secondary" id="reset">Reset</button></div>
+<p class="note">The source season supplies the player's real recorded output. Adjustments are applied to that player's season totals before the estimate is recalculated.</p>
+</section>
+<section id="results" class="panel hide">
+<div class="result-title"><h2>Scenario results</h2><span class="pill" id="scenarioTag">SIMULATION</span></div>
+<div id="summary" class="muted"></div>
+<div class="metrics" id="metrics" style="margin:14px 0"></div>
+<div class="tablewrap"><table><thead><tr><th>Measure</th><th>Historical baseline</th><th>What if estimate</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p class="note" id="method"></p>
+</section>
+<section id="chatPanel" class="panel hide">
+<h2>Change this scenario</h2>
+<p class="note">Try: “Give him five fewer goals and seven more assists” or “What if he played 500 fewer minutes?”</p>
+<div id="chatlog" class="chatlog"></div>
+<div class="chat"><input id="followup" placeholder="Ask for a change to this scenario…"><button id="send">Apply change</button></div>
+</section>
+<section class="panel">
+<h2>What data is being used?</h2>
+<p class="note">This prototype loads the 2021–22 through 2025–26 Premier League player-season and match records from a public research dataset. It does not use made-up player profiles. Data-source links and limitations are documented below.</p>
+<div class="actions"><a href="https://github.com/ethankaufman/PL-History-Dashboard" target="_blank" rel="noopener"><button class="secondary">Dataset repository</button></a><a href="https://github.com/openfootball/england" target="_blank" rel="noopener"><button class="secondary">OpenFootball</button></a></div>
+</section>
+<div class="footer">Independent fan-made prototype. Not affiliated with the Premier League or its clubs.</div>
+</main>
+<script>
+const BASE='https://raw.githubusercontent.com/ethankaufman/PL-History-Dashboard/main/data/';
+const SEASONS=['2021-22','2022-23','2023-24','2024-25','2025-26'];
+let players=[], matches=[], teams=[], active=null, messages=[];
+const $=id=>document.getElementById(id);
+function status(msg,kind=''){ $('status').textContent=msg;$('status').className='status '+kind; }
+function parseCSV(s){
+ const rows=[];let row=[],v='',q=false;
+ for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];if(c==='\"'&&q&&n==='\"'){v+='\"';i++;}else if(c==='\"')q=!q;else if(c===','&&!q){row.push(v);v='';}else if((c==='\\n'||c==='\\r')&&!q){if(c==='\\r'&&n==='\\n')i++;row.push(v);if(row.some(x=>x!==''))rows.push(row);row=[];v='';}else v+=c;}
+ row.push(v);if(row.some(x=>x!==''))rows.push(row);const headers=(rows.shift()||[]).map(x=>x.trim());return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()])));
+}
+function key(o,...names){const ks=Object.keys(o);for(const n of names){const hit=ks.find(k=>k.toLowerCase().replace(/[^a-z]/g,'')===n.toLowerCase().replace(/[^a-z]/g,''));if(hit)return o[hit];}return ''}
+function num(v){const n=Number(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0}
+function seasonNorm(s){s=String(s||'');let m=s.match(/(20\d{2})\D+(20\d{2})/);if(m)return m[1]+'-'+m[2].slice(-2);m=s.match(/(20\d{2})/);return m?m[1]+'-'+String(+m[1]+1).slice(-2):s}
+function playerRow(p){return {name:key(p,'player','name','player_name'),club:key(p,'club','team','team_name'),season:seasonNorm(key(p,'season')),position:key(p,'position','pos'),apps:num(key(p,'appearances','apps','starts')),minutes:num(key(p,'minutes','mins')),goals:num(key(p,'goals','gls')),assists:num(key(p,'assists','ast')),xg:num(key(p,'xg','expected_goals')),xa:num(key(p,'xa','xag','expected_assists'))};}
+function matchRow(m){return {season:seasonNorm(key(m,'season')),home:key(m,'home','home_team','hometeam'),away:key(m,'away','away_team','awayteam'),hg:num(key(m,'home_goals','homegoals','fthg','home_score')),ag:num(key(m,'away_goals','awaygoals','ftag','away_score'))};}
+function unique(a){return [...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
+async function load(){
+ try{
+  const [p,m]=await Promise.all([fetch(BASE+'player_seasons.csv'),fetch(BASE+'matches.csv')]);
+  if(!p.ok||!m.ok)throw Error('The public dataset could not be reached. Check your connection and reload.');
+  players=(await p.text()).trim();players=parseCSV(players).map(playerRow).filter(x=>x.name&&SEASONS.includes(x.season));
+  matches=parseCSV(await m.text()).map(matchRow).filter(x=>SEASONS.includes(x.season)&&x.home&&x.away);
+  if(!players.length||!matches.length)throw Error('The data loaded but the expected columns were not found. Dataset schema may have changed.');
+  teams=unique(matches.flatMap(x=>[x.home,x.away]));
+  $('sourceSeason').innerHTML=SEASONS.map(s=>`<option>${s}</option>`).join('');
+  $('targetSeason').innerHTML=SEASONS.map(s=>`<option>${s}</option>`).join('');$('targetSeason').value='2024-25';
+  $('team').innerHTML=teams.map(t=>`<option>${esc(t)}</option>`).join('');
+  updatePlayers();$('sourceSeason').addEventListener('change',updatePlayers);$('run').disabled=false;
+  status(`Loaded ${players.length.toLocaleString()} real player-season records and ${matches.length.toLocaleString()} historical matches across ${SEASONS.length} seasons.`,'ok');
+ }catch(e){status(e.message,'error');}
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function updatePlayers(){const s=$('sourceSeason').value;const list=players.filter(p=>p.season===s).sort((a,b)=>a.name.localeCompare(b.name));$('player').innerHTML=list.map((p,i)=>`<option value="${i}">${esc(p.name)} · ${esc(p.club)}</option>`).join('');$('player').dataset.source=s;}
+function teamStats(team,season){const ms=matches.filter(m=>m.season===season&&(m.home===team||m.away===team));let gf=0,ga=0,w=0,d=0,l=0;for(const m of ms){const home=m.home===team,f=home?m.hg:m.ag,a=home?m.ag:m.hg;gf+=f;ga+=a;if(f>a)w++;else if(f===a)d++;else l++;}return {played:ms.length,gf,ga,points:w*3+d,w,d,l};}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function runSimulation(){
+ const list=players.filter(p=>p.season===$('sourceSeason').value).sort((a,b)=>a.name.localeCompare(b.name));const p=list[Number($('player').value)];if(!p)return;
+ const team=$('team').value,season=$('targetSeason').value,base=teamStats(team,season);if(!base.played){status('No match records found for that team and season.','error');return;}
+ const ga=num($('goalAdj').value),aa=num($('assistAdj').value),goals=Math.max(0,p.goals+ga),assists=Math.max(0,p.assists+aa);
+ const mins=p.minutes||p.apps*75, per90=mins?90/mins:0;
+ const targetMins=mins?Math.min(mins,base.played*90):0;
+ const exposure=targetMins/(base.played*90||1);
+ const teamGoalRate=base.gf/base.played;
+ const scoringContext=clamp(teamGoalRate/1.55,.65,1.35);
+ const deltaDirect=(ga+aa*.55)*exposure*scoringContext*.42;
+ const adjustedGF=Math.max(0,base.gf+deltaDirect);
+ const estimatedPoints=clamp(base.points+(deltaDirect*base.points/Math.max(1,base.gf+base.ga)*1.6),0,base.played*3);
+ const baseline={...base},estimate={...base,gf:adjustedGF,points:estimatedPoints};
+ active={player:p,team,season,base,estimate,goals,assists,ga,aa,mins,deltaDirect};
+ renderResult();messages=[];$('chatlog').innerHTML='';$('chatPanel').classList.remove('hide');
+ addMessage('bot',`Scenario loaded: ${p.name} (${p.season}, ${p.club}) moved into ${team} for ${season}. You can now change goals, assists or minutes.`);
+}
+function renderResult(){
+ const a=active,b=a.base,e=a.estimate;
+ $('results').classList.remove('hide');$('scenarioTag').textContent=`${a.team} · ${a.season}`;
+ $('summary').textContent=`${a.player.name} moved from ${a.player.club} (${a.player.season}) into ${a.team} (${a.season}). Adjusted player line: ${a.goals} goals, ${a.assists} assists.`;
+ $('metrics').innerHTML=[['Actual team points',b.points.toFixed(1)],['Estimated points',e.points.toFixed(1)],['Actual team goals',b.gf],['Estimated team goals',e.gf.toFixed(1)]].map(x=>`<div class="metric"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ $('comparison').innerHTML=[['Matches played',b.played,b.played],['Points',b.points,e.points.toFixed(1)],['Goals scored',b.gf,e.gf.toFixed(1)],['Goals conceded',b.ga,b.ga],['Player goals / assists',`${a.player.goals} / ${a.player.assists}`,`${a.goals} / ${a.assists}`]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+ $('method').textContent=`Model note: historical team results are exact records; the “what if” points and goals are a deliberately conservative heuristic, not a full match-by-match rerun. It converts the player's adjusted goal/assist difference into a damped scoring change and estimates points from the team's historical goal/points relationship. The prototype does not yet model the outgoing player, position, tactics, minutes allocation, opponent-by-opponent matchups or transfer-window timing. Treat the projected figures as experimental, not a prediction.`;
+}
+function addMessage(who,txt){const d=document.createElement('div');d.className='bubble '+who;d.textContent=txt;$('chatlog').appendChild(d);$('chatlog').scrollTop=$('chatlog').scrollHeight;}
+function applyFollowup(){
+ if(!active)return;const raw=$('followup').value.trim();if(!raw)return;addMessage('user',raw);$('followup').value='';
+ let changed=false;
+ const goal=raw.match(/(\d+)\s*fewer\s+goals?|(\d+)\s*less\s+goals?|(\d+)\s*more\s+goals?|(\d+)\s*additional\s+goals?/i);
+ const assist=raw.match(/(\d+)\s*fewer\s+assists?|(\d+)\s*less\s+assists?|(\d+)\s*more\s+assists?|(\d+)\s*additional\s+assists?/i);
+ if(goal){const n=Number(goal.slice(1).find(Boolean));active.ga=(/fewer|less/i.test(goal[0])?-n:n);changed=true;}
+ if(assist){const n=Number(assist.slice(1).find(Boolean));active.aa=(/fewer|less/i.test(assist[0])?-n:n);changed=true;}
+ const mins=raw.match(/(\d+)\s*fewer\s+minutes?|(\d+)\s*less\s+minutes?|(\d+)\s*more\s+minutes?/i);
+ if(mins){const n=Number(mins.slice(1).find(Boolean));active.mins=Math.max(0,active.player.minutes+(/fewer|less/i.test(mins[0])?-n:n));changed=true;}
+ if(!changed){addMessage('bot','I can apply straightforward changes like “5 fewer goals”, “7 more assists”, or “500 fewer minutes”. More complex tactical or multi-player changes need a richer model.');return;}
+ active.goals=Math.max(0,active.player.goals+active.ga);active.assists=Math.max(0,active.player.assists+active.aa);
+ const b=active.base,exposure=clamp(active.mins/(b.played*90||1),0,1),context=clamp((b.gf/b.played)/1.55,.65,1.35);
+ const delta=(active.ga+active.aa*.55)*exposure*context*.42;
+ active.deltaDirect=delta;active.estimate={...b,gf:Math.max(0,b.gf+delta),points:clamp(b.points+delta*b.points/Math.max(1,b.gf+b.ga)*1.6,0,b.played*3)};
+ renderResult();addMessage('bot',`Updated. New player line: ${active.goals} goals and ${active.assists} assists. The estimate has been recalculated. The change is applied to this same scenario.`);
+}
+$('run').addEventListener('click',runSimulation);$('reset').addEventListener('click',()=>{ $('goalAdj').value=0;$('assistAdj').value=0;$('results').classList.add('hide');$('chatPanel').classList.add('hide');active=null;});
+$('send').addEventListener('click',applyFollowup);$('followup').addEventListener('keydown',e=>{if(e.key==='Enter')applyFollowup();});
+load();
+</script></body></html>
